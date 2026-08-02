@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cryptobs Signal</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0f1115">
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#0f1115;color:white;}
+.navbar{display:flex;justify-content:space-around;align-items:center;flex-wrap:wrap;background:linear-gradient(90deg,#1b1b1b,#2c2c2c);padding:12px;position:sticky;top:0;z-index:1000;}
+.navbar a{text-decoration:none;color:white;background:#333;padding:10px 14px;border-radius:10px;font-size:14px;transition:0.3s;}
+.navbar a:active{transform:scale(0.95);}
+.card{margin:20px;background:#1c1f26;padding:20px;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,0.4);}
+.card h2{text-align:center;margin-top:0;}
+.card p{text-align:center;}
+label{display:block;margin-top:12px;margin-bottom:6px;}
+input[type="text"]{width:100%;padding:12px;border:none;border-radius:8px;box-sizing:border-box;font-size:16px;}
+.buttons{display:flex;gap:10px;margin-top:20px;}
+.buttons button,.buttons input{flex:1;padding:12px;border:none;border-radius:10px;cursor:pointer;font-size:15px;font-weight:bold;}
+button.reset{background:#666;color:white;}
+button.submit{background:#00c896;color:black;}
+.msg{margin-top:12px;text-align:center;font-size:14px;color:#00c896;}
+</style>
+</head>
+<body>
+<div class="navbar">
+    <a href="index.html">Home</a>
+    <a href="/ballance">Balance</a>
+    <a href="/deposit">Deposit</a>
+</div>
+<div class="card">
+    <h2>Add Signal Code</h2>
+    <p>Enter the daily signal code shown on the home page.</p>
+    <form id="signalForm">
+        <label for="signalCode">Signal code</label>
+        <input type="text" id="signalCode" name="signalCode" placeholder="Enter signal code" required autocomplete="off">
+        <div class="buttons">
+            <button type="reset" class="reset">Reset</button>
+            <button type="submit" class="submit">Submit</button>
+        </div>
+    </form>
+    <p class="msg" id="msg"></p>
+</div>
+<script>
+document.getElementById("signalForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById("msg");
+    const code = document.getElementById("signalCode").value.trim();
+    msg.textContent = "";
+    try {
+        const response = await fetch("/api/redeem-signal", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code })
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            msg.style.color = "#f66";
+            msg.textContent = data.message || "Redeem failed";
+            if (response.status === 401) window.location.href = "/signup.html";
+            return;
+        }
+        msg.style.color = "#00c896";
+        msg.textContent = (data.message || "Success") + (data.bonus != null ? " (+$" + Number(data.bonus).toFixed(2) + ")" : "");
+    } catch (err) {
+        msg.style.color = "#f66";
+        msg.textContent = "Network error";
+    }
+});
+</script>
+</body>
+</html>

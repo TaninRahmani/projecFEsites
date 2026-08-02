@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cryptobs Deposit</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0f1115">
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#0f1115;color:white;}
+.navbar{display:flex;justify-content:space-around;align-items:center;flex-wrap:wrap;background:linear-gradient(90deg,#1b1b1b,#2c2c2c);padding:12px;position:sticky;top:0;z-index:1000;}
+.navbar a{text-decoration:none;color:white;background:#333;padding:10px 14px;border-radius:10px;font-size:14px;transition:0.3s;}
+.navbar a:active{transform:scale(0.95);}
+.card{margin:20px;background:#1c1f26;padding:20px;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,0.4);}
+.card h2{text-align:center;margin-top:0;}
+.card p{line-height:1.6;}
+.invest-section{margin-top:24px;padding-top:16px;border-top:1px solid #333;}
+.invest-section h3{margin:0 0 12px;text-align:center;color:#00c896;}
+.invest-buttons{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
+.invest-btn{flex:1;min-width:140px;padding:14px 16px;border:none;border-radius:10px;background:#00c896;color:#000;font-size:15px;font-weight:bold;cursor:pointer;}
+.invest-btn:disabled{opacity:0.6;cursor:wait;}
+.status{margin-top:16px;text-align:center;font-size:14px;color:#aaa;}
+</style>
+</head>
+<body>
+<div class="navbar">
+    <a href="index.html">Home</a>
+    <a href="/paste">Signal</a>
+    <a href="/ballance">Balance</a>
+</div>
+<div class="card">
+    <h2>Deposit Funds</h2>
+    <p>Choose an invest amount. You will be redirected to NOWPayments to complete your deposit.</p>
+    <div class="invest-section">
+        <h3>$500 Invest</h3>
+        <div class="invest-buttons">
+<a href="https://nowpayments.io/payment/?iid=5921016536&source=button" target="_blank" rel="noreferrer noopener">
+
+            <button type="button" class="invest-btn" data-iid="5921016536">Pay $500 (Option 1)</button>
+ </a>         
+        </div>
+    </div>
+    <div class="invest-section">
+        <h3>$100 Invest</h3>
+        <div class="invest-buttons">
+<a href="https://nowpayments.io/payment/?iid=5158719932&source=button" target="_blank" rel="noreferrer noopener">
+    
+            <button type="button" class="invest-btn" data-iid="5158719932">Pay $100 (Option 1)</button>
+</a>          
+        </div>
+    </div>
+    <p class="status" id="status"></p>
+</div>
+<script>
+async function startInvest(invoiceIid, btn) {
+    const status = document.getElementById("status");
+    status.textContent = "Preparing payment...";
+    btn.disabled = true;
+    try {
+        const response = await fetch("/api/deposit/register", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ invoiceIid })
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            status.textContent = data.message || "Could not start deposit";
+            btn.disabled = false;
+            if (response.status === 401) window.location.href = "/signup.html";
+            return;
+        }
+        status.textContent = "Opening payment page...";
+        window.open(data.paymentUrl, "_blank");
+        status.textContent = "Complete payment in the new tab. Balance updates after confirmation.";
+    } catch (err) {
+        status.textContent = "Network error";
+        btn.disabled = false;
+    }
+}
+document.querySelectorAll(".invest-btn").forEach((btn) => {
+    btn.addEventListener("click", () => startInvest(btn.dataset.iid, btn));
+});
+</script>
+</body>
+</html>

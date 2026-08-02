@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cryptobs Auth</title>
+<link rel="icon" href="icon-192.png">
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#0f1115;color:white;}
+.menu{display:flex;justify-content:left;background:linear-gradient(90deg,#1b1b1b,#2c2c2c);padding:12px;}
+.menu a{text-decoration:none;color:white;background:#333;padding:10px 14px;border-radius:10px;}
+.container{max-width:420px;margin:40px auto;background:#1c1f26;padding:20px;border-radius:12px;box-shadow:0 5px 20px rgba(0,0,0,0.5);}
+input{width:100%;padding:12px;margin:10px 0;border-radius:10px;border:none;font-size:16px;box-sizing:border-box;}
+input[type=submit],button{width:100%;padding:12px;border:none;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer;}
+.submit{background:#00c896;color:black;}
+.reset{background:#444;color:white;margin-top:8px;}
+.switch{text-align:center;margin-top:15px;color:#aaa;cursor:pointer;}
+.switch span{color:#00c896;font-weight:bold;}
+#loginBox{display:none;}
+h2{text-align:center;}
+</style>
+</head>
+<body>
+<div class="menu">
+  <a href="index.html">Back</a>
+</div>
+<div class="container">
+  <div id="signupBox">
+    <h2>Sign Up</h2>
+    <form id="signupForm">
+      <input type="text" name="name" placeholder="Name" required>
+      <input type="email" name="email" placeholder="Email" required>
+      <input type="text" name="IDNumber" placeholder="ID / Passport" required>
+      <input type="text" name="Gender" placeholder="Gender" required>
+      <input type="text" name="referenceCode" placeholder="Reference Code" required>
+      <input type="password" name="SecretCode" placeholder="Password" required>
+      <input type="submit" class="submit" value="Create Account">
+      <input type="reset" class="reset">
+    </form>
+    <div class="switch" onclick="showLogin()">Already have an account? <span>Sign In</span></div>
+  </div>
+  <div id="loginBox">
+    <h2>Sign In</h2>
+    <input type="email" id="loginEmail" placeholder="Email" required>
+    <input type="password" id="loginPass" placeholder="Password" required>
+    <button class="submit" onclick="login()">Login</button>
+    <div class="switch" onclick="showSignup()">Don't have an account? <span>Sign Up</span></div>
+  </div>
+</div>
+<script>
+const API = "";
+function showLogin(){
+  document.getElementById("signupBox").style.display = "none";
+  document.getElementById("loginBox").style.display = "block";
+}
+function showSignup(){
+  document.getElementById("loginBox").style.display = "none";
+  document.getElementById("signupBox").style.display = "block";
+}
+document.getElementById("signupForm").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  const name = document.querySelector("input[name='name']").value;
+  const email = document.querySelector("input[name='email']").value;
+  const idNumber = document.querySelector("input[name='IDNumber']").value;
+  const gender = document.querySelector("input[name='Gender']").value;
+  const password = document.querySelector("input[name='SecretCode']").value;
+  const referenceCode = document.querySelector("input[name='referenceCode']").value.trim();
+  try{
+    const body = { name, email, password, idNumber, gender };
+    if (referenceCode) body.referenceCode = referenceCode;
+    const response = await fetch(API + "/signup",{
+      method:"POST",
+      credentials:"include",
+      headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify(body)
+    });
+    const data = await response.json();
+    if(!response.ok){ alert(data.message || "Signup failed"); return; }
+    alert(data.message);
+    if(data.message === "User created") window.location.href = "/ballance";
+  }catch(err){ alert("Network error: " + err.message); }
+});
+async function login(){
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPass").value;
+  if(!email || !password){ alert("Please enter email and password"); return; }
+  try{
+    const response = await fetch(API + "/login",{
+      method:"POST",
+      credentials:"include",
+      headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await response.json();
+    if(!response.ok){ alert(data.message || "Login failed"); return; }
+    if(data.message === "Login success"){ alert("Login successful"); window.location.href = "/ballance"; }
+    else alert(data.message);
+  }catch(err){ alert("Network error: " + err.message); }
+}
+</script>
+</body>
+</html>

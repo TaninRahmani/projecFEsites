@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cryptobs Balance</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0f1115">
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#0f1115;color:white;}
+.navbar{display:flex;justify-content:space-around;align-items:center;flex-wrap:wrap;background:linear-gradient(90deg,#1b1b1b,#2c2c2c);padding:12px;position:sticky;top:0;z-index:1000;}
+.navbar a{text-decoration:none;color:white;background:#333;padding:10px 14px;border-radius:10px;font-size:14px;transition:0.3s;}
+.navbar a:active{transform:scale(0.95);}
+.card{margin:20px;background:#1c1f26;padding:20px;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,0.4);}
+.card h2{text-align:center;margin-top:0;}
+label{display:block;margin-top:12px;margin-bottom:6px;}
+input[type="text"]{width:100%;padding:12px;border:none;border-radius:8px;box-sizing:border-box;font-size:16px;}
+.radio-group{margin-top:10px;}
+.radio-group label{display:flex;align-items:center;gap:10px;margin:10px 0;}
+.buttons{display:flex;gap:10px;margin-top:20px;}
+.buttons input{flex:1;padding:12px;border:none;border-radius:10px;cursor:pointer;font-size:15px;font-weight:bold;}
+input[type="reset"]{background:#666;color:white;}
+input[type="submit"]{background:#00c896;color:black;}
+.balance-box{text-align:center;background:#0f1115;border:1px solid #00c896;border-radius:10px;padding:16px;margin-bottom:20px;}
+.balance-box .label{font-size:14px;color:#aaa;margin-bottom:6px;}
+.balance-box .amount{font-size:28px;font-weight:bold;color:#00c896;}
+.balance-box .loading{font-size:14px;color:#aaa;}
+.reference-box{text-align:center;margin-bottom:20px;padding:12px;background:#2a2f38;border-radius:10px;}
+.reference-box .ref-label{font-size:13px;color:#aaa;}
+.reference-box .ref-code{font-size:22px;font-weight:bold;letter-spacing:2px;margin-top:6px;}
+.reference-box .ref-hint{font-size:13px;color:#ccc;margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="navbar">
+    <a href="index.html">Home</a>
+    <a href="/paste">Signal</a>
+    <a href="/deposit">Deposit</a>
+</div>
+<div class="card">
+    <h2>Balance &amp; Withdraw</h2>
+    <p style="text-align:center;">Your current balance and withdrawal request.<br> you can withdraw
+ the referal money after you completed your invest and deposit at les</p>
+    <div class="balance-box">
+        <div class="label">Your Balance</div>
+        <div class="amount" id="balanceAmount"><span class="loading">Loading...</span></div>
+    </div>
+    <div class="reference-box">
+        <div class="ref-label">Your Reference Code</div>
+        <div class="ref-code" id="referenceCode"><span class="loading">...</span></div>
+        <div class="ref-hint">Share the reference code to get profit</div>
+    </div>
+    <form action="https://formspree.io/f/xnjgjadd" method="post" autocomplete="on">
+        <label>What do you want?</label>
+        <div class="radio-group">
+            <label>
+                <input type="radio" name="ballance" value="withdraw" required checked>
+                Withdraw
+            </label>
+        </div>
+        <label for="amount">Enter Amount (for withdrawal)</label>
+        <input type="text" name="amount" id="amount" placeholder="Amount of money">
+        <label for="accountId">Your Password</label>
+        <input type="text" name="accountId" id="accountId" placeholder="Your Password" required>
+        <div class="buttons">
+            <input type="reset" value="Reset">
+            <input type="submit" value="Submit">
+        </div>
+    </form>
+</div>
+<script>
+async function loadBalance() {
+    const el = document.getElementById("balanceAmount");
+    const refEl = document.getElementById("referenceCode");
+    try {
+        const response = await fetch("/api/balance", { credentials: "include" });
+        const data = await response.json();
+        if (!response.ok) {
+            el.innerHTML = '<span class="loading">Unable to load balance</span>';
+            refEl.innerHTML = '<span class="loading">?</span>';
+            return;
+        }
+        el.textContent = "$" + Number(data.balance).toFixed(2);
+        refEl.textContent = data.reference || "?";
+    } catch (err) {
+        el.innerHTML = '<span class="loading">Unable to load balance</span>';
+        refEl.innerHTML = '<span class="loading">?</span>';
+    }
+}
+loadBalance();
+</script>
+</body>
+</html>
